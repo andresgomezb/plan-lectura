@@ -1,10 +1,41 @@
-# Plan Bíblico Robert Murray M'Cheyne
+## Estructura del Proyecto
 
-Aplicación web en PHP procedimental, MySQL, Tailwind CSS y JavaScript para llevar el seguimiento diario del plan de lectura bíblica de Robert Murray M'Cheyne (365 días).
+```text
+mcheyne/
+├── index.php                # Interfaz principal (Tailwind CSS + Vanilla JS)
+├── README.md                # Documentación del proyecto
+├── .gitignore               # Exclusión de credenciales locales y archivos temporales
+├── config/
+│   ├── db_example.php       # Plantilla de conexión PDO a MySQL
+│   └── db.php               # Conexión real a MySQL (ignorado por Git)
+├── api/
+│   ├── get_estado.php       # Consulta ciclo activo, libros, porcentajes y plan del día
+│   ├── toggle_cap.php       # Marca o desmarca capítulos individuales o por lote
+│   └── reset_plan.php       # Cierra el ciclo actual y crea uno nuevo
+└── sql/
+    └── seed_mcheyne_365.sql # Seed completo de los 365 días del plan M'Cheyne
+```
 
-## Características
-- Plan diario de 365 días con 4 lecturas (*Familia* y *Personal*, AT y NT/Salmos).
-- Selector sincronizado por **fecha** y **número de día (1–365)**.
-- Seguimiento por capítulos con **porcentaje (0–100%)** y **semáforo** por libro en los 66 libros (39 AT + 27 NT).
-- Enlaces directos a **YouVersion** (`RVR1960` / `NVI`).
-- Reinicio de ciclo conservando el historial en MySQL.
+## Instalación y Base de Datos
+
+1. **Clonar el repositorio:**
+
+   ```bash
+   git clone [https://github.com/andresgomezb/plan-lectura.git](https://github.com/andresgomezb/plan-lectura.git)
+   cd plan-lectura
+   ```
+
+2. **Crear la base de datos en MySQL:**
+   - Crea una base de datos (por ejemplo, `bd_mcheyne`) con cotejamiento `utf8mb4_unicode_ci` y un usuario con privilegios sobre ella.
+
+3. **Preparar las tablas y cargar el plan de 365 días:**
+   - Asegúrate de tener creadas las tablas `libros_biblia`, `ciclos_lectura`, `progreso_capitulos` y `plan_mcheyne` con los 66 libros de la Biblia y el ciclo inicial.
+   - Ejecuta o importa `sql/seed_mcheyne_365.sql` para cargar los 365 días del plan de lectura.
+
+4. **Configurar la conexión a MySQL:**
+   - Copia `config/db_example.php` como `config/db.php`.
+   - Edita `config/db.php` con el `host`, `dbname`, `username` y `password` de tu entorno.
+   - Asegúrate de que `config/db.php` no envíe `header('Content-Type: application/json')` si se incluye desde `index.php`.
+
+5. **Ejecutar en el servidor:**
+   - Publica o sirve la carpeta en un entorno con **PHP 7.4+** o **PHP 8.x** y extensión `pdo_mysql` habilitada, y abre la URL en el navegador.

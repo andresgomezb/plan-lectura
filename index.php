@@ -7,8 +7,10 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plan de lectura bíblica</title>
+  <title>Plan M'Cheyne</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23065f46'/%3E%3Cpath d='M32 18c-5-4-12-5-18-4v28c6-1 13 0 18 4 5-4 12-5 18-4V14c-6-1-13 0-18 4zm0 4v22m-14-26v24m28-24v24' fill='none' stroke='%23ecfdf5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#065f46" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -40,12 +42,13 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
           </h1>
         </div>
         <p id="metaCiclo" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cargando ciclo activo...</p>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">v1.0.0</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <!-- Versión YouVersion -->
         <label class="flex items-center gap-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
-          <span class="text-slate-600 dark:text-slate-400">YouVersion:</span>
+          <span class="text-slate-600 dark:text-slate-400"></span>
           <select id="selectVersion" class="bg-transparent text-emerald-700 dark:text-emerald-400 font-semibold focus:outline-none cursor-pointer">
             <option value="149|RVR1960" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">RVR1960</option>
             <option value="128|NVI" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">NVI</option>
@@ -642,6 +645,14 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     });
 
     aplicarTema(localStorage.getItem('mcheyne_tema') || 'dark');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Error registrando Service Worker:', err);
+        });
+      });
+    }
 
     // Inicio
     cargarEstado();

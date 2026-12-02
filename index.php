@@ -7,7 +7,8 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plan M'Cheyne — Seguimiento Bíblico | Conexión Gráfica</title>
+  <title>Plan de lectura bíblica</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23065f46'/%3E%3Cpath d='M32 18c-5-4-12-5-18-4v28c6-1 13 0 18 4 5-4 12-5 18-4V14c-6-1-13 0-18 4zm0 4v22m-14-26v24m28-24v24' fill='none' stroke='%23ecfdf5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {

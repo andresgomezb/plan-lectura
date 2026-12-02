@@ -5,6 +5,8 @@
 ```text
 mcheyne/
 ├── index.php                # Interfaz principal (Tailwind CSS + Vanilla JS)
+├── manifest.json            # Metadatos PWA e ícono de aplicación
+├── sw.js                    # Service Worker mínimo para soporte PWA
 ├── README.md                # Documentación del proyecto
 ├── .gitignore               # Exclusión de credenciales locales y archivos temporales
 ├── config/
@@ -15,6 +17,7 @@ mcheyne/
 │   ├── toggle_cap.php       # Marca o desmarca capítulos individuales o por lote
 │   └── reset_plan.php       # Cierra el ciclo actual y crea uno nuevo
 └── sql/
+    ├── schema.sql           # Tablas, ciclo inicial y los 66 libros de la Biblia
     └── seed_mcheyne_365.sql # Seed completo de los 365 días del plan M'Cheyne
 ```
 
@@ -31,7 +34,7 @@ mcheyne/
    - Crea una base de datos (por ejemplo, `bd_mcheyne`) con cotejamiento `utf8mb4_unicode_ci` y un usuario con privilegios sobre ella.
 
 3. **Preparar las tablas y cargar el plan de 365 días:**
-   - Asegúrate de tener creadas las tablas `libros_biblia`, `ciclos_lectura`, `progreso_capitulos` y `plan_mcheyne` con los 66 libros de la Biblia y el ciclo inicial.
+   - Ejecuta o importa `sql/schema.sql` para crear las tablas `libros_biblia`, `ciclos_lectura`, `progreso_capitulos` y `plan_mcheyne`, insertar los 66 libros de la Biblia y registrar el ciclo inicial.
    - Ejecuta o importa `sql/seed_mcheyne_365.sql` para cargar los 365 días del plan de lectura.
 
 4. **Configurar la conexión a MySQL:**

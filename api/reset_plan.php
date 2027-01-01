@@ -1,43 +1,30 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+
 require_once __DIR__ . '/../config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['ok' => false, 'error' => 'Método no permitido']);
+    echo json_encode(['ok' => false, 'error' => 'Método no permitido'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-$input = json_decode(file_get_contents('php://input'), true) ?: [];
-$nombreNuevoCiclo = trim($input['nombre'] ?? '');
-
 try {
-    $pdo->beginTransaction();
+    $stmtCiclo =$pdo->query("SELECT id FROM ciclos_lectura WHERE activo = 1 ORDER BY id DESC LIMIT 1");
+    $cicloId = (int)$stmtCiclo->fetchColumn();
 
-    // Desactivar ciclos anteriores y registrar fecha de cierre
-    $pdo->exec("UPDATE ciclos_lectura SET activo = 0, fecha_fin = CURDATE() WHERE activo = 1");
-
-    $totalCiclos = (int)$pdo->query("SELECT COUNT(*) FROM ciclos_lectura")->fetchColumn();
-    if ($nombreNuevoCiclo === '') {
-        $nombreNuevoCiclo = 'Ciclo ' . ($totalCiclos + 1) . ' (' . date('Y') . ')';
+    if ($cicloId > 0) {
+        $stmt =$pdo->prepare("DELETE FROM progreso_capitulos WHERE ciclo_id = :ciclo_id");
+        $stmt->execute(['ciclo_id' =>$cicloId]);
+    } else {
+        $pdo->exec("DELETE FROM progreso_capitulos");
     }
 
-    $stmt = $pdo->prepare("INSERT INTO ciclos_lectura (nombre, fecha_inicio, activo) VALUES (:nombre, CURDATE(), 1)");
-    $stmt->execute(['nombre' => $nombreNuevoCiclo]);
-    $nuevoId = (int)$pdo->lastInsertId();
-
-    $pdo->commit();
-
-    echo json_encode([
-        'ok' => true,
-        'nuevo_ciclo_id' => $nuevoId,
-        'nombre' => $nombreNuevoCiclo
-    ], JSON_UNESCAPED_UNICODE);
-
+    echo json_encode(['ok' => true, 'reset' => 'zero'], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
+    error_log('reset_plan error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['ok' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
 }

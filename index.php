@@ -42,7 +42,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
           </h1>
         </div>
         <p id="metaCiclo" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cargando ciclo activo...</p>
-        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">v1.0.0</p>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">v1.0.1</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -53,6 +53,8 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
             <option value="149|RVR1960" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">RVR1960</option>
             <option value="128|NVI" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">NVI</option>
             <option value="89|LBLA" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">LBLA</option>
+            <option value="127|NTV" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">NTV</option>
+            <option value="103|NBLA" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">NBLA</option>
           </select>
         </label>
 
@@ -185,13 +187,8 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white">¿Reiniciar el plan de lectura?</h3>
       <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        Se cerrará el ciclo actual y se creará uno nuevo desde <strong class="text-emerald-700 dark:text-emerald-400">0%</strong>. Tu historial anterior quedará guardado en la base de datos.
+        Se borrará todo el progreso del ciclo actual y volverá a <strong class="text-emerald-700 dark:text-emerald-400">0%</strong>.
       </p>
-      <div>
-        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nombre del nuevo ciclo (opcional)</label>
-        <input id="inputNombreCiclo" type="text" placeholder="Ej. Ciclo 2027"
-          class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
-      </div>
       <div class="flex justify-end gap-2 pt-2">
         <button id="btnCancelarReset" class="px-4 py-2 rounded-xl text-xs bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-300 cursor-pointer">Cancelar</button>
         <button id="btnConfirmarReset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sí, reiniciar a 0%</button>
@@ -285,7 +282,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
     async function cargarEstado(dia = estadoApp.dia_actual) {
       try {
-        const res = await fetch(`${API_BASE}/get_estado.php?dia=${encodeURIComponent(dia)}`);
+        const res = await fetch(`${API_BASE}/get_estado.php?dia=${encodeURIComponent(dia)}`, {
+          cache: 'no-store'
+        });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Error al cargar estado');
 
@@ -391,6 +390,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         const res = await fetch(`${API_BASE}/toggle_cap.php`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
           body: JSON.stringify({ items, marcar })
         });
         const data = await res.json();
@@ -545,6 +545,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         const res = await fetch(`${API_BASE}/toggle_cap.php`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
           body: JSON.stringify({ libro_id: libroId, capitulo })
         });
         const data = await res.json();
@@ -563,6 +564,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     });
 
     document.getElementById('selectVersion').addEventListener('change', () => {
+      renderLecturasDia();
       if (estadoApp.libroAbiertoId) renderModalCapitulos(estadoApp.libroAbiertoId);
     });
 
@@ -604,7 +606,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
     // Reiniciar plan
     document.getElementById('btnAbrirReset').addEventListener('click', () => {
-      document.getElementById('inputNombreCiclo').value = '';
       document.getElementById('modalReset').classList.remove('hidden');
     });
 
@@ -613,16 +614,34 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     });
 
     document.getElementById('btnConfirmarReset').addEventListener('click', async () => {
-      const nombre = document.getElementById('inputNombreCiclo').value.trim();
-      const res = await fetch(`${API_BASE}/reset_plan.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre })
-      });
-      const data = await res.json();
-      if (data.ok) {
+      const btn = document.getElementById('btnConfirmarReset');
+      const textoOriginal = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Reiniciando...';
+
+      try {
+        const res = await fetch(`${API_BASE}/reset_plan.php`, {
+          method: 'POST',
+          cache: 'no-store'
+        });
+        const raw = await res.text();
+        let data;
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          throw new Error(raw || `HTTP ${res.status}`);
+        }
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
         document.getElementById('modalReset').classList.add('hidden');
         await cargarEstado(estadoApp.dia_actual);
+      } catch (err) {
+        console.error(err);
+        alert(`No se pudo reiniciar: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
       }
     });
 
